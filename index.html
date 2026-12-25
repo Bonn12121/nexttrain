@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="vi" class="kt"><head><meta charset="utf-8"><title>Next Train</title><meta name="description" content="Game kinh dị góc nhìn thứ nhất ở ga tàu điện ngầm. 20 chuyến tàu, một mình hoặc tối đa 5 người.">
+<meta name="claude:search" content="Next Train: game kinh dị góc nhìn thứ nhất ở ga tàu điện ngầm. Người chơi quan sát từng chuyến tàu, tự bước lên nếu tàu bình thường hoặc đứng lại nếu có điều bất thường, sống sót qua 20 ga, một mình hoặc chơi chung tối đa 5 người, trên máy tính hay điện thoại. Hình ảnh 3D tối, bụi bặm, nhân vật dựng bằng Blender. Kiểu game tìm điểm bất thường, first-person horror.">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<link rel="stylesheet" href="font.css">
+<style>
+:root{color-scheme:dark;--giay:#cfc4b4;--mau:#a3161a;--den:#050505}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--den);color:var(--giay);overflow:hidden;font:500 17px/1.45 BC,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.lop{position:fixed;inset:0;display:none}.lop.hien{display:flex}
+#den{background:#000;opacity:0;pointer-events:none;display:block}
+#cham{position:fixed;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#e8e0d2;opacity:.75;display:none;pointer-events:none}
+#phude{position:fixed;left:0;right:0;bottom:11%;text-align:center;font-size:clamp(18px,2.3vw,26px);color:#eae2d3;text-shadow:0 0 8px #000,0 1px 3px #000;padding:0 8%;opacity:0;transition:opacity .35s;pointer-events:none}
+#gaten{position:fixed;left:0;right:0;top:30%;text-align:center;opacity:0;pointer-events:none;transition:opacity 1.2s;text-shadow:0 0 18px #000}
+#gaten b{display:block;font:900 clamp(38px,6.4vw,84px)/1.05 PF,Georgia,serif;color:var(--giay);transform:scaleX(.86)}#gaten span{font-size:20px;color:#9d9284}
+#goc{position:fixed;left:22px;top:18px;font-size:18px;color:#9d9284;opacity:0;transition:opacity .8s;pointer-events:none;text-shadow:0 0 6px #000}
+#menu{flex-direction:column;justify-content:flex-end;padding:0 6vw 5vh;background:linear-gradient(90deg,rgba(0,0,0,.86) 0,rgba(0,0,0,.5) 42%,rgba(0,0,0,0) 72%)}
+h1{margin:0 0 4px;font:900 clamp(54px,10.5vw,150px)/.88 PF,Georgia,serif;color:#c9bcb0;transform:scaleX(.8);transform-origin:left;text-shadow:0 0 34px rgba(160,10,14,.55),0 3px 0 #1b0506}
+#menu p{margin:0 0 20px;max-width:30em;color:#b3a898;font-size:19px}
+#kho{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;max-width:660px}
+button{font:600 18px/1.15 BC,sans-serif;color:var(--giay);background:rgba(16,13,12,.72);border:1px solid #453b35;padding:12px 16px;min-height:46px;cursor:pointer;text-align:left}
+button:hover{border-color:#8d7f70;background:rgba(40,30,27,.8)}button:focus-visible{outline:2px solid #d9cbb8;outline-offset:2px}
+button small{display:block;font-weight:400;font-size:15px;color:#968a7c}button[aria-pressed=true]{border-color:var(--mau);background:rgba(94,11,14,.62)}button[aria-pressed=true] small{color:#d8b9ad}
+button.chinh{background:var(--mau);border-color:var(--mau);color:#fff3e6;font-size:23px;padding:13px 34px}button.chinh:hover{background:#c01d21}button:disabled{opacity:.55;cursor:default}
+.hang{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.nho{font-size:16px;color:#968a7c;margin-top:16px}.nho label{margin-right:18px;display:inline-flex;gap:8px;align-items:center}input[type=range]{accent-color:var(--mau);width:110px}
+#nap{align-items:flex-end;background:#030303;padding:0 6vw 9vh;flex-direction:column;justify-content:flex-end;align-items:stretch}#nap b{font:900 clamp(34px,5vw,64px)/1 PF,Georgia,serif;color:#8d8176;transform:scaleX(.86);transform-origin:left}#nap i{display:block;height:2px;background:#221c19;margin:18px 0 8px}#nap i u{display:block;height:100%;width:0;background:var(--mau)}#nap span{color:#8f8375}
+#phim{background:#000;align-items:center;justify-content:center;text-align:center}#phim div{font:700 clamp(26px,4vw,50px)/1.25 PF,Georgia,serif;transform:scaleX(.9);max-width:22em;padding:0 6vw;opacity:0;color:#d4c8b8}#bo{position:fixed;right:24px;bottom:22px;display:none;z-index:9}
+#ket{flex-direction:column;align-items:flex-start;justify-content:flex-end;padding:0 6vw 9vh;background:rgba(3,2,2,.82);gap:14px}#ket h2{margin:0;font:900 clamp(38px,6.6vw,92px)/.98 PF,Georgia,serif;color:#b01a1e;transform:scaleX(.86);transform-origin:left;max-width:12em}#ket p{margin:0;font-size:21px;max-width:32em;color:#c5b9a8}
+#dung{align-items:center;justify-content:center;background:rgba(0,0,0,.62);cursor:pointer;flex-direction:column;gap:14px;font-size:24px}
+#can{position:fixed;left:24px;bottom:24px;width:124px;height:124px;border:1px solid rgba(207,196,180,.3);border-radius:50%;display:none}#can i{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:rgba(207,196,180,.28)}#nutden,#nutchay{position:fixed;right:22px;display:none;width:66px;height:66px;border-radius:50%;padding:0;text-align:center;font-size:16px}#nutden{bottom:30px}#nutchay{bottom:108px}
+#hsinh{position:fixed;left:50%;top:14px;transform:translateX(-50%);display:none}.kt #xoay,.kt #can,.kt #nutnhay,.kt #nutchay,.kt #nutden,.kt #nuttam{visibility:hidden}#nutnhay,#nuttam{position:fixed;display:none;border-radius:50%;padding:0;text-align:center}
+.dt #can{width:124px;height:124px;left:max(22px,env(safe-area-inset-left));bottom:22px;background:rgba(10,8,7,.22)}
+.dt #nutnhay,.dt #nutchay,.dt #nutden{width:70px;height:70px;min-height:0;font-size:17px;background:rgba(16,13,12,.42);border-color:rgba(207,196,180,.36)}
+.dt #nutnhay{right:max(20px,env(safe-area-inset-right));bottom:26px;width:82px;height:82px}.dt #nutchay{right:calc(max(20px,env(safe-area-inset-right)) + 96px);bottom:20px}.dt #nutden{right:max(26px,env(safe-area-inset-right));bottom:124px}
+.dt #nutchay[aria-pressed=true]{background:rgba(120,18,20,.6);border-color:#c44}.dt #nuttam{right:max(16px,env(safe-area-inset-right));top:14px;width:46px;height:46px;min-height:0;background:rgba(16,13,12,.42)}
+.dt button:active{background:rgba(150,30,30,.6)}.dt #phude{bottom:24%}#xoay{display:none;position:fixed;left:0;right:0;top:12px;text-align:center;font-size:17px;color:#d8ccba;text-shadow:0 0 6px #000;pointer-events:none}
+@media(orientation:portrait){.dt #xoay{display:block;top:70px}}@media(max-width:560px){#menu{overflow:auto;justify-content:flex-start;padding-top:9vh}#menu p{font-size:17px;margin-bottom:14px}#kho{display:grid;grid-template-columns:1fr 1fr}#kho button{padding:9px 11px}.hang .chinh{flex-basis:100%;text-align:center}.nho{margin-top:12px}}
+#chung{flex-direction:column;justify-content:center;padding:4vh 6vw;background:rgba(4,3,3,.86);overflow:auto;gap:14px;touch-action:auto}#chung h2{margin:0;font:900 clamp(34px,5vw,64px)/1 PF,Georgia,serif;color:#c9bcb0;transform:scaleX(.86);transform-origin:left}
+#cacCong{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px;max-width:980px}#cacCong button{display:grid;gap:3px;min-height:104px;align-content:end;background:rgba(18,48,43,.55);border-color:#2c5850}#cacCong button[aria-pressed=true]{background:rgba(94,11,14,.62);border-color:var(--mau)}#cacCong b{font:900 26px/1 PF,serif}
+#chung section{display:flex;flex-wrap:wrap;gap:12px;align-items:end;max-width:980px}#chung section[hidden],#chung [hidden]{display:none}#chung section>b{flex-basis:100%;font-size:22px}#chung label{display:grid;gap:4px;font-size:16px;color:#a99d8d}#chung label.o{display:flex;align-items:center;gap:8px;min-height:46px;color:var(--giay);font-size:18px}
+input[type=text],select{font:500 18px BC,sans-serif;color:var(--giay);background:#120e0c;border:1px solid #453b35;padding:10px 12px;min-height:46px;-webkit-user-select:text;user-select:text;touch-action:auto}input[type=checkbox]{width:22px;height:22px;accent-color:var(--mau)}#nguoi{flex-basis:100%;margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}#nguoi li{border:1px solid #453b35;padding:8px 14px;background:rgba(16,13,12,.7)}#trangthai{color:#d9a08f;min-height:1.4em;max-width:40em}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-height:520px){#menu p,.pc{display:none}h1{font-size:46px}#menu{padding-bottom:10px}#kho{margin-bottom:8px;max-width:none}#kho button{padding:6px 12px;min-height:44px}.nho{margin-top:6px}#chung{justify-content:flex-start;gap:9px;padding:10px 5vw}#cacCong button{min-height:78px;padding:8px 12px}}.dt .pc{display:none}.sm{display:none}.dt .sm{display:inline}
+</style></head><body>
+<canvas id="c"></canvas><div id="den" class="lop"></div><div id="cham"></div>
+<div id="goc"></div><div id="gaten"><b></b><span></span></div><div id="phude" aria-live="polite"></div>
+<div id="can"><i></i></div><button id="nutchay" aria-pressed="false">Chạy</button><button id="nutden">Đèn</button><button id="nutnhay">Nhảy</button><button id="nuttam" aria-label="Tạm dừng">II</button><button id="hsinh">Hồi sinh ở chuyến sau</button><div id="xoay">Xoay ngang điện thoại để nhìn rộng hơn</div>
+<div id="nap" class="lop hien"><b>Đang mở cổng nhà ga</b><i><u></u></i><span>Đang tải…</span></div>
+<div id="menu" class="lop"><h1>Next Train</h1><p>Tàu bình thường thì phải lên. Tàu có gì lạ thì đứng lại. Hai mươi chuyến, không ai nhắc bạn lần thứ hai.</p>
+<div id="kho" role="group" aria-label="Độ khó"></div><div class="hang"><button class="chinh" id="vao">Vào ga một mình</button><button id="chungvao">Chơi chung, 2 đến 5 người</button><button id="vaonhanh">Bỏ qua phim mở đầu</button></div>
+<div class="nho"><label>Âm lượng <input type="range" id="amluong" min="0" max="1" step=".05" value=".9"></label><label>Độ nhạy <input type="range" id="nhay" min=".3" max="2.5" step=".1" value="1"></label><label>Điều khiển <select id="chedo"><option value="tudong">Tự nhận</option><option value="dienthoai">Điện thoại, nút cảm ứng</option><option value="maytinh">Máy tính, bàn phím</option></select></label><br><span class="pc">WASD di chuyển, chuột để nhìn, Shift chạy, Space nhảy, F bật đèn điện thoại. Nên đeo tai nghe. </span><span class="sm">Kéo bên trái để đi, kéo bên phải để nhìn. Nên đeo tai nghe. </span>Game có hù dọa bất ngờ, đèn chớp và máu.</div></div>
+<div id="chung" class="lop"><h2>Năm cổng soát vé</h2><label style="max-width:300px">Tên của bạn <input type="text" id="ten" maxlength="16" autocomplete="off" placeholder="Hành khách"></label><div id="cacCong"></div>
+<section id="moc" hidden><b></b><label>Độ khó <select id="khoc"></select></label><label>Số người tối đa <select id="mx"><option>2</option><option>3</option><option>4</option><option selected>5</option></select></label><label class="o"><input type="checkbox" id="kin"> Chỉ bạn bè, cần mã</label><button class="chinh" id="nutmo">Mở cổng</button></section>
+<section id="vaoc" hidden><b></b><label>Mã vào <input type="text" id="ma" maxlength="4" inputmode="numeric" autocomplete="off"></label><button class="chinh" id="nutvao">Bước qua cổng</button></section>
+<section id="phong" hidden><b id="tenphong"></b><ul id="nguoi"></ul><button class="chinh" id="khoihanh">Khởi hành</button><span id="doi">Đợi chủ phòng khởi hành…</span><button id="roiphong">Rời cổng</button></section>
+<div id="trangthai" role="status"></div><div class="hang"><button id="moi" hidden>Chép link mời bạn</button><span>Mã sảnh: <b id="sanhma"></b></span><input type="text" id="sanhnhap" maxlength="12" placeholder="Mã sảnh khác" aria-label="Mã sảnh khác" autocomplete="off" style="width:150px"><button id="doisanh">Đổi sảnh</button><button id="dongchung">Về màn hình chính</button></div></div>
+<div id="phim" class="lop"><div></div></div><button id="bo">Bỏ qua</button>
+<div id="dung" class="lop"><b>Tạm dừng</b><span>Bấm vào màn hình để tiếp tục</span><button id="thoatra">Về màn hình chính</button></div>
+<div id="ket" class="lop"><h2></h2><p></p><div class="hang"><button class="chinh" id="hoi">Hồi sinh (miễn phí)</button><button id="xem" style="display:none">Quan sát đồng đội</button><button id="vemenu">Về màn hình chính</button></div></div>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+<script type="module" src="js/choi.js"></script></body></html>

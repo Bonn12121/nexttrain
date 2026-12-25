@@ -1,0 +1,33 @@
+// nap nhan vat (.bin tu Blender) -> SkinnedMesh
+import * as T from 'three';
+import {layBin} from './kho.js';
+const TL=new T.TextureLoader();const tc={};
+export function tex(u,srgb,rep){const k=u+srgb;if(tc[k])return tc[k];const t=TL.load(u);if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;return tc[k]=t}
+// anh da/vai: may tinh giu san, dien thoai chi mo khi dung roi tha ra
+export const CH={mob:false};const BL={},E_={};
+const layBlob=u=>BL[u]??=fetch(u).then(r=>{if(!r.ok)throw Error(u+' '+r.status);return r.blob()});
+async function moAnh(u,srgb){let e=E_[u];if(!e){e=E_[u]={ref:0,luc:0};e.p=(async()=>{const b=await layBlob(u);let im,fl=false;const sz=CH.mob&&!u.endsWith('_da_c.jpg')?{resizeWidth:512,resizeHeight:512,resizeQuality:'medium'}:{};try{im=await createImageBitmap(b,{imageOrientation:'flipY',...sz})}catch(x){im=new Image();im.src=URL.createObjectURL(b);await im.decode();fl=true}const t=new T.Texture(im);t.flipY=fl;if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=CH.mob?2:8;t.needsUpdate=true;return t})()}e.ref++;return e.p}
+export function thaNV(g){const l=g.userData.tx||[];g.userData.tx=[];for(const u of l){const e=E_[u];if(e){e.ref--;e.luc=performance.now()}}if(!CH.mob)return;const r=Object.entries(E_).filter(([,e])=>e.ref<=0).sort((a,b)=>a[1].luc-b[1].luc);for(const[u,e]of r.slice(0,Math.max(0,r.length-10))){delete E_[u];e.p.then(t=>{t.image?.close?.();t.dispose()})}}
+let hairT;function hairTex(){if(hairT)return hairT;const c=document.createElement('canvas');c.width=1024;c.height=512;const g=c.getContext('2d');let s=7;const R=()=>(s=(s*16807)%2147483647)/2147483647;
+ for(let k=0;k<8;k++){const x0=k*128;for(let i=0;i<64;i++){const u=R(),x=x0+8+112*(.5+(u-.5)*(.8+.2*R())),len=(.55+.5*R())*512,w=.8+R()*2.2,l=70+R()*120|0;g.strokeStyle=`rgb(${l},${l},${l})`;g.lineWidth=w;g.beginPath();g.moveTo(x,0);g.bezierCurveTo(x+(R()-.5)*18,len*.3,x+(R()-.5)*26,len*.7,x0+64+(x-x0-64)*(.7+R()*.3),len);g.stroke()}}
+ hairT=new T.CanvasTexture(c);hairT.colorSpace=T.SRGBColorSpace;hairT.anisotropy=8;return hairT}
+const eyeC={};export function eyeTex(kind){if(eyeC[kind])return eyeC[kind];const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');const K={thuong:['#b9b0a6','#2a1a10','#050303'],den:['#050404','#030202','#000'],trang:['#cfd4d8','#aab0b6','#7d8288'],chet:['#a49d92','#6d7272','#15130f']}[kind]||['#b9b0a6','#2a1a10','#050303'];
+ g.fillStyle=K[0];g.fillRect(0,0,256,256);if(kind!='den'){g.strokeStyle='rgba(120,20,15,.35)';for(let i=0;i<40;i++){const a=Math.random()*6.28;let r=120;g.lineWidth=.8;g.beginPath();g.moveTo(128+Math.cos(a)*r,128+Math.sin(a)*r);for(;r>62;){r-=9;const b=a+(Math.random()-.5)*.25;g.lineTo(128+Math.cos(b)*r,128+Math.sin(b)*r)}g.stroke()}}
+ let q=g.createRadialGradient(128,128,10,128,128,50);q.addColorStop(0,K[2]);q.addColorStop(.40,K[2]);q.addColorStop(.46,K[1]);q.addColorStop(.86,K[1]);q.addColorStop(1,'rgba(20,14,10,0)');g.fillStyle=q;g.beginPath();g.arc(128,128,52,0,7);g.fill();
+ const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return eyeC[kind]=t}
+export async function napAnh(ten,goc=''){const H=await napBin(ten,goc);const u=goc+'nv/';await Promise.all(H.luoi.filter(L=>L.m=='da'||L.m=='vai').flatMap(L=>[[u+ten+'_'+L.m+'_c.jpg',1],[u+ten+'_'+L.m+'_h.jpg',0]]).map(async([k,c])=>{await layBlob(k);if(!CH.mob){await moAnh(k,c)}}))}
+const cache={};
+export async function napBin(ten,goc=''){if(cache[ten])return cache[ten];return cache[ten]=(async()=>{const b=await layBin(ten);const hl=new Uint32Array(b,0,1)[0],H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,hl)));let base=4+hl;
+ H.g=H.luoi.map(L=>{let o=base+L.o;const g=new T.BufferGeometry(),n=L.n,al=x=>x+(4-x%4)%4;const p=new Uint16Array(b,o,n*4);o=al(o+n*8);const P=new Float32Array(n*3);for(let i=0;i<n;i++)for(let k=0;k<3;k++)P[i*3+k]=p[i*4+k]/65535*L.s+L.lo[k];
+  g.setAttribute('position',new T.BufferAttribute(P,3));const nn=new Int8Array(b,o,n*4),N=new Int8Array(n*4);N.set(nn);g.setAttribute('normal',new T.InterleavedBufferAttribute(new T.InterleavedBuffer(N,4),3,0,true));o=al(o+n*4);g.setAttribute('uv',new T.BufferAttribute(new Uint16Array(b,o,n*2),2,true));o=al(o+n*4);
+  g.setAttribute('skinIndex',new T.BufferAttribute(new Uint8Array(b,o,n*4),4));o=al(o+n*4);g.setAttribute('skinWeight',new T.BufferAttribute(new Uint8Array(b,o,n*4),4,true));o=al(o+n*4);g.setIndex(new T.BufferAttribute(L.b?new Uint32Array(b,o,L.i):new Uint16Array(b,o,L.i),1));return g});return H})()}
+export async function taoNV(ten,o={}){const H=await napBin(ten,o.goc);const G=new T.Group();G.name=ten;const B=H.xuong.map(x=>{const b=new T.Bone();b.name=x[0];b.userData.w=new T.Vector3(x[2],x[3],x[4]);return b});H.xuong.forEach((x,i)=>{const w=B[i].userData.w;if(x[1]>=0){B[x[1]].add(B[i]);B[i].position.copy(w).sub(B[x[1]].userData.w)}else{G.add(B[i]);B[i].position.copy(w)}});
+ const inv=B.map(b=>new T.Matrix4().makeTranslation(-b.userData.w.x,-b.userData.w.y,-b.userData.w.z));const sk=new T.Skeleton(B,inv);const u=(o.goc||'')+'nv/',tn=H.tex||ten;const mats={},TX={};G.userData.tx=[];await Promise.all(H.luoi.filter(L=>L.m=='da'||L.m=='vai').flatMap(L=>['c','h'].map(async k=>{const f=u+tn+'_'+L.m+'_'+k+'.jpg';G.userData.tx.push(f);TX[L.m+k]=await moAnh(f,k=='c')})));
+ H.luoi.forEach((L,i)=>{let m;if(L.m=='da'||L.m=='vai'){const h=TX[L.m+'h'];m=new(CH.mob?T.MeshStandardMaterial:T.MeshPhysicalMaterial)({map:TX[L.m+'c'],roughnessMap:h,bumpMap:redMap(h),bumpScale:L.m=='da'?1.2:1.0,roughness:1,metalness:0,side:L.m=='vai'?T.DoubleSide:T.FrontSide});if(L.m=='vai'&&!CH.mob){m.sheen=.25;m.sheenRoughness=.8;m.sheenColor=new T.Color(.12,.12,.14)}}
+  else if(L.m=='toc')m=new T.MeshStandardMaterial({map:hairTex(),alphaMap:hairAlpha(),alphaTest:.32,side:T.DoubleSide,color:H.mautoc||0x1a1614,roughness:.46});
+  else if(L.m=='mat')m=new T.MeshPhysicalMaterial({map:eyeTex(o.mat||H.kieumat||'thuong'),roughness:.12,clearcoat:1,clearcoatRoughness:.05});
+  if(L.m=='mat'&&(o.sang||H.sang)){m.emissive=new T.Color(1,1,1);m.emissiveIntensity=o.sang||H.sang}
+  mats[L.m]=m;const s=new T.SkinnedMesh(H.g[i],m);s.bind(sk,new T.Matrix4());s.frustumCulled=false;s.castShadow=true;s.receiveShadow=true;G.add(s)});
+ G.userData={H,mats,x:Object.fromEntries(B.map(b=>[b.name,b]))};return G}
+const rm={};function redMap(t){return t}
+let ha;function hairAlpha(){if(ha)return ha;const s=hairTex().image,c=document.createElement('canvas');c.width=s.width;c.height=s.height;const g=c.getContext('2d');g.drawImage(s,0,0);const d=g.getImageData(0,0,c.width,c.height);for(let i=0;i<d.data.length;i+=4){d.data[i]=d.data[i+1]=d.data[i+2]=d.data[i+3];d.data[i+3]=255}g.putImageData(d,0,0);ha=new T.CanvasTexture(c);ha.anisotropy=8;return ha}

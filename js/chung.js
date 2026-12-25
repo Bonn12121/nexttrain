@@ -1,0 +1,12 @@
+// Choi chung: 5 cong soat ve, dong bo qua kenh "room" cua trang (chi dung presence)
+import {coSupa,moPhong} from './supa.js';
+export const mp={ns:null,bat:false,cg:null,t0:0,ban:[],toi:{},san:false,loi:''};
+let nghe_=()=>{};const so=(x,a,b)=>typeof x=='number'&&isFinite(x)?Math.min(b,Math.max(a,x)):0;const chu=(s,n)=>String(s??'').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/g,'').slice(0,n);
+export const bam=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return(h>>>0).toString(36)};
+function doc(p){const d=p.presence||{};if(d.v!==1||!Number.isInteger(d.cg)||d.cg<0||d.cg>4)return null;const a=Array.isArray(d.p)?d.p:[];const pl=d.pl&&typeof d.pl=='object'?{l:so(d.pl.l,0,1e6)|0,ch:so(d.pl.ch,1,20)|0,seed:so(d.pl.seed,0,4294967295)>>>0,ng:!!d.pl.ng,n:so(d.pl.n,1,8)|0,dh:Array.isArray(d.pl.dh)?d.pl.dh.slice(0,2).map(x=>chu(x,20)):[]}:null;
+ return{id:p.peer,toi:p.sameTab,ten:chu(d.ten,16)||'Vô danh',cg:d.cg,t0:so(d.t0,0,9e15),kho:so(d.kho,0,4)|0,mx:so(d.mx,2,5)|0||5,kin:!!d.kin,h:chu(d.h,12),bd:!!d.bd,p:[so(a[0],-60,60),so(a[1],0,3),so(a[2],-4,9),so(a[3],-1e4,1e4),so(a[4],-1.6,1.6)],tr:!!d.tr,s:!!d.s,dp:!!d.dp,den:!!d.den,sl:so(d.sl,0,1e6)|0,dc:so(d.dc,0,1e6)|0,ch:so(d.ch,1,21)|0,nv:so(d.nv,0,1)|0,mau:so(d.mau,0,5)|0,pl}}
+export async function noi(cb){nghe_=cb||nghe_;if(mp.ns)return true;try{if(!window.claude?.use&&!coSupa())throw 0;const ns=await Promise.race([window.claude?.use?window.claude.use('room'):moPhong(),new Promise(r=>setTimeout(r,15000,null))]);mp.sanh=ns?.sanh;if(!ns)throw 0;mp.ns=ns;const er=e=>{mp.ns=null;mp.san=false;mp.loi=e?.code||'mat';mp.ban=[];nghe_('mat')};ns.onPeers(c=>{mp.san=true;mp.ds=c.peers.map(doc).filter(Boolean);const cu=mp.ban;mp.ban=mp.cg==null?[]:mp.ds.filter(q=>q.cg===mp.cg&&!q.toi);nghe_('ds',cu)},er);ns.onConnection&&ns.onConnection(k=>{mp.noi=k;nghe_('noi')},er);return true}catch(e){console.error('choi chung',e);mp.loi='khong';return false}}
+export const cong=i=>(mp.ds||[]).filter(q=>q.cg===i).sort((a,b)=>a.t0-b.t0||(a.id<b.id?-1:1));
+export function gui(o){Object.assign(mp.toi,o);if(mp.ns)mp.ns.presence(o).catch(()=>{})}
+export function vaoCong(i,o){mp.cg=i;mp.t0=Date.now();gui({v:1,cg:i,t0:mp.t0,bd:false,s:1,dp:0,sl:0,dc:0,pl:null,p:[0,0,4,0,0],tr:false,ch:1,...o})}
+export function roi(){if(mp.cg==null)return;mp.cg=null;mp.bat=false;mp.ban=[];gui({cg:null,bd:false,pl:null,s:0,dp:0})}
