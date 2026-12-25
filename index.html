@@ -57,5 +57,6 @@ input[type=text],select{font:500 18px BC,sans-serif;color:var(--giay);background
 <div id="phim" class="lop"><div></div></div><button id="bo">Bỏ qua</button>
 <div id="dung" class="lop"><b>Tạm dừng</b><span>Bấm vào màn hình để tiếp tục</span><button id="thoatra">Về màn hình chính</button></div>
 <div id="ket" class="lop"><h2></h2><p></p><div class="hang"><button class="chinh" id="hoi">Hồi sinh (miễn phí)</button><button id="xem" style="display:none">Quan sát đồng đội</button><button id="vemenu">Về màn hình chính</button></div></div>
+<script>addEventListener('error',e=>{const s=document.querySelector('#nap span');if(s&&document.getElementById('nap').classList.contains('hien'))s.textContent=/webgl/i.test(e.message||'')?'Trình duyệt này không bật đồ họa 3D (WebGL). Hãy dùng Chrome, Edge hoặc Safari mới và bật tăng tốc phần cứng.':'Không mở được game: '+(e.message||'lỗi tải tệp')});</script>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script type="module" src="js/choi.js"></script></body></html>

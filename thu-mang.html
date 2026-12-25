@@ -1,0 +1,8 @@
+<!DOCTYPE html><html lang="vi"><meta charset="utf-8"><title>Thử kết nối chơi chung</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font:18px/1.5 system-ui;background:#111;color:#ddd;padding:24px"><h1>Thử kết nối chơi chung</h1><pre id="o" style="white-space:pre-wrap">Đang nối…</pre><script type="module">
+import {moPhong,datSanh} from './js/supa.js';const o=document.getElementById('o'),w=s=>o.textContent+='\n'+s;datSanh('thu'+Math.random().toString(36).slice(2,8));
+try{const t0=performance.now();const N=3,ds=[];for(let i=0;i<N;i++)ds.push(await moPhong());w('Nối được '+N+' máy sau '+Math.round(performance.now()-t0)+' ms');
+const thay=ds.map(()=>({})),tre=[];ds.forEach((r,i)=>r.onPeers(c=>{for(const p of c.peers)if(!p.isMe&&p.presence.p){const k=p.peer,v=p.presence.p[0];if(thay[i][k]!==v){thay[i][k]=v;if(p.presence.bd&&v>1e3)tre.push(performance.now()-v)}}}));
+ds.forEach((r,i)=>r.presence({v:1,ten:'May '+(i+1),cg:0,t0:i,bd:false,p:[0,0,0,0,0]}));await new Promise(r=>setTimeout(r,3000));w('Ở sảnh, mỗi máy thấy: '+thay.map(x=>Object.keys(x).length).join(', ')+' máy khác');
+ds.forEach(r=>r.presence({bd:true}));await new Promise(r=>setTimeout(r,2500));tre.length=0;const a=performance.now();while(performance.now()-a<8000){ds.forEach(r=>r.presence({p:[performance.now(),0,0,0,0]}));await new Promise(r=>setTimeout(r,50))}await new Promise(r=>setTimeout(r,600));tre.sort((x,y)=>x-y);
+w('Trong trận: nhận '+tre.length+' tin trong 8 giây, trễ giữa '+Math.round(tre[tre.length>>1])+' ms, chậm nhất '+Math.round(tre.at(-1))+' ms');w(tre.length>60?'KẾT QUẢ: TỐT':'KẾT QUẢ: YẾU')}catch(e){w('LỖI: '+(e.message||e))}
+</script></body></html>
