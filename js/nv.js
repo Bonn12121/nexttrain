@@ -1,6 +1,15 @@
 // nap nhan vat (.bin tu Blender) -> SkinnedMesh
 import * as T from 'three';
 import {layBin} from './kho.js';
+// ban sieu nhe (define NHE): chi con anh sang khuech tan, bo do nham, do san, phan chieu; tone mau tinh ngay luc ve thay cho lop hau ky
+{const C=T.ShaderChunk,th=(k,a,b,tu=0)=>{const i=C[k].indexOf(a,tu);if(i<0){console.error('thieu doan shader',k);return}C[k]=C[k].slice(0,i)+b+C[k].slice(i+a.length)};const D='vec3 irradiance = dotNL * directLight.color;';
+th('lights_physical_pars_fragment',D,D+'\n#ifdef NHE\nreflectedLight.directDiffuse+=irradiance*BRDF_Lambert(material.diffuseColor);return;\n#endif\n',C.lights_physical_pars_fragment.indexOf('void RE_Direct_Physical'));
+const I='inout ReflectedLight reflectedLight) {';th('lights_physical_pars_fragment',I,I+'\n#ifdef NHE\nreturn;\n#endif\n',C.lights_physical_pars_fragment.indexOf('void RE_IndirectSpecular_Physical'));
+const F='material.diffuseColor = diffuseColor.rgb * ( 1.0 - metalnessFactor );';th('lights_physical_fragment',F,F+'\n#ifdef NHE\nmaterial.diffuseColor=diffuseColor.rgb;\n#endif\n');
+th('normal_fragment_maps','defined( USE_BUMPMAP )','defined( USE_BUMPMAP ) && !defined( NHE )');
+th('tonemapping_pars_fragment','vec3 CustomToneMapping( vec3 color ) { return color; }','vec3 CustomToneMapping( vec3 color ) { vec3 x=color*1.25;x=clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);return mix(vec3(dot(x,vec3(.3,.59,.11))),x,.86); }');
+for(const k of['basic','standard','physical','sprite','points'])T.ShaderLib[k].fragmentShader=T.ShaderLib[k].fragmentShader.replace(/(#include <tonemapping_fragment>\s*#include <colorspace_fragment>\s*)#include <fog_fragment>/,'#include <fog_fragment>\n$1')}
+export function datNhe(o,on){o.traverse(m=>{for(const v of[m.material].flat())if(v&&v.isMeshStandardMaterial&&!!v.defines.NHE!=!!on){v.defines={...v.defines};if(on)v.defines.NHE=1;else delete v.defines.NHE;v.needsUpdate=true}})}
 const TL=new T.TextureLoader();const tc={};
 export function tex(u,srgb,rep){const k=u+srgb;if(tc[k])return tc[k];const t=TL.load(u);if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;return tc[k]=t}
 // anh da/vai: may tinh giu san, dien thoai chi mo khi dung roi tha ra

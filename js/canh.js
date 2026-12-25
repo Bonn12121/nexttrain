@@ -7,7 +7,7 @@ const PI=Math.PI,E=4*PI;
 let banT;const ban=()=>{if(!banT){banT=new T.TextureLoader().load('canh/ban.png');banT.wrapS=banT.wrapT=T.RepeatWrapping;banT.anisotropy=4}return banT};
 export function napNen(ten,flip){const t=new T.TextureLoader().load('canh/'+ten+'.jpg');t.colorSpace=T.SRGBColorSpace;t.flipY=true;t.channel=1;t.anisotropy=4;return t}
 let LA,LB,LC,LT;
-const FRAG_MAPS=()=>T.ShaderChunk.lights_fragment_maps.replace('vec3 lightMapIrradiance = lightMapTexel.rgb * lightMapIntensity;','irradiance=vec3(0.);reflectedLight.directDiffuse*=uDD;vec3 lightMapIrradiance=vec3(0.);\n#ifdef GA\nlightMapIrradiance=(lightMapTexel.rgb*uA*mA+texture2D(tB,vLightMapUv).rgb*uB*mB+texture2D(tC,vLightMapUv).rgb*uC*mC)*lightMapIntensity+uNen*vec3(.55,.7,1.);\n#else\nlightMapIrradiance=(lightMapTexel.rgb*uTau*mT)*lightMapIntensity+uNen*vec3(.4,.5,.7);\n#endif\n').replace('iblIrradiance += getIBLIrradiance( geometryNormal );','');
+const FRAG_MAPS=()=>T.ShaderChunk.lights_fragment_maps.replace('vec3 lightMapIrradiance = lightMapTexel.rgb * lightMapIntensity;','irradiance=vec3(0.);reflectedLight.directDiffuse*=uDD;vec3 lightMapIrradiance=vec3(0.);\n#ifdef GA\nlightMapIrradiance=lightMapTexel.rgb*uA*mA;if(uB>.002)lightMapIrradiance+=texture2D(tB,vLightMapUv).rgb*uB*mB;if(uC>.002)lightMapIrradiance+=texture2D(tC,vLightMapUv).rgb*uC*mC;lightMapIrradiance=lightMapIrradiance*lightMapIntensity+uNen*vec3(.55,.7,1.);\n#else\nlightMapIrradiance=(lightMapTexel.rgb*uTau*mT)*lightMapIntensity+uNen*vec3(.4,.5,.7);\n#endif\n').replace('iblIrradiance += getIBLIrradiance( geometryNormal );','');
 export function vatLieu(ten,o={}){// ten: ten bo anh
  const m=new T.MeshStandardMaterial({roughness:1,metalness:o.kl||0,color:o.mau??0xffffff,side:o.haimat?T.DoubleSide:T.FrontSide});
  const s=o.s||1;if(ten){const c=tex('canh/'+ten+'_c.jpg',1,1),h=tex('canh/'+ten+'_h.jpg',0,1);m.map=c;m.roughnessMap=h;m.bumpMap=h;m.bumpScale=o.bump??2}else m.roughness=o.r??.6;
@@ -32,7 +32,9 @@ export function vatLieu(ten,o={}){// ten: ten bo anh
   q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWp;varying vec3 vWn;uniform float uA,uB,uC,uTau,uNen,uBan,uUot,uT,uDD,uK;uniform vec3 mA,mB,mC,mT;uniform sampler2D tB,tC,tBan;float gBan=0.,gUot=0.;')
   .replace('#include <map_fragment>',`#include <map_fragment>
  {vec3 n=abs(vWn);vec2 p=n.y>.6?vWp.xz:(n.x>.6?vWp.zy:vWp.xy);float a=texture2D(tBan,p*.071).r,b=texture2D(tBan,p*.23+.37).b;float g=smoothstep(.46,.78,a*.62+b*.45);
+ #ifndef NHE
  if(n.y<.5){float d=texture2D(tBan,vec2(p.x*.31,p.y*.05)).g,d2=texture2D(tBan,vec2(p.x*.93+.4,p.y*.09)).g;g=max(g,smoothstep(.56,.80,d*.7+d2*.36)*.9);g=max(g,smoothstep(.45,-.05,p.y)*(.35+.6*b));}
+ #endif
  gBan=clamp(g*uBan*uK,0.,1.);diffuseColor.rgb*=mix(vec3(1.),vec3(.23,.17,.115),gBan);
  #ifdef SAN
  gUot=smoothstep(.62-.30*uUot,.68-.30*uUot,texture2D(tBan,vWp.xz*.043+.21).r*.75+texture2D(tBan,vWp.xz*.17).b*.25+.06)*step(.01,uUot);diffuseColor.rgb*=1.-.45*gUot;
@@ -42,7 +44,7 @@ export function vatLieu(ten,o={}){// ten: ten bo anh
   .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(mix(normal,nonPerturbedNormal,gUot*.96));')
   .replace('#if ( NUM_SPOT_LIGHTS','#if ( NUM_SPOT_LIGHTS');
   const beg=T.ShaderChunk.lights_fragment_begin,cut=beg.indexOf('#if ( NUM_SPOT_LIGHTS > 0 )');
-  q.fragmentShader=q.fragmentShader.replace('#include <lights_fragment_begin>',beg.slice(0,cut)+(o.lm?'reflectedLight.directDiffuse*=uDD;\n':'')+beg.slice(cut)).replace('#include <lights_fragment_maps>',o.lm?FRAG_MAPS().replace('reflectedLight.directDiffuse*=uDD;',''):'#include <lights_fragment_maps>')};
+  q.fragmentShader=q.fragmentShader.replace('#include <lights_fragment_begin>',(o.lm&&!o.dd?beg.slice(0,cut).replace('NUM_POINT_LIGHTS > 0 )','NUM_POINT_LIGHTS > 0 ) && !defined( NHE )'):beg.slice(0,cut))+(o.lm?'reflectedLight.directDiffuse*=uDD;\n':'')+beg.slice(cut)).replace('#include <lights_fragment_maps>',o.lm?FRAG_MAPS().replace('reflectedLight.directDiffuse*=uDD;',''):'#include <lights_fragment_maps>')};
  if(o.san)m.defines={...m.defines,SAN:1};
  m.customProgramCacheKey=()=>[o.lm,o.san,o.tg,ten?1:0].join();return m}
 export async function napTinh(ten){const b=await layBin(ten);const hl=new Uint32Array(b,0,1)[0],H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,hl)));const base=4+hl,al=x=>x+(4-x%4)%4;H.g={};
